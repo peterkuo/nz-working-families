@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NZ Working for Families Calculator — estimate Family Tax Credit, In-Work Tax Credit, and Best Start weekly and annual payments with 27% IRD abatement offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NZ Working for Families">
+  <meta property="og:description" content="Estimate New Zealand IRD Working for Families (FTC, IWTC, Best Start) weekly and annual payments with 27% abatement offline.">
+  <title>NZ Working for Families</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #245343;
+  --accent-soft: #e4eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #9f3328;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7rem, 110px);
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+button:active { filter: brightness(0.9) }
+button:disabled { opacity: 0.52; cursor: default }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-head, .chart-head, .field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.muted { color: var(--muted) }
+.num { font-variant-numeric: tabular-nums }
+.warn-text { color: var(--warn) }
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="abating"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="beststart"] { background: var(--accent-soft); color: var(--accent) }
+.status-pill[data-status="zero"],
+.status-pill[data-status="none"] { background: var(--soft); color: var(--muted) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.primary-fig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+#weeklyValue {
+  font-size: clamp(2.1rem, 8vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.unit {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.secondary-figs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.sub-metric {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.credit-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 620px) {
+  .credit-pills { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+.credit-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.credit-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.credit-cell strong {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.credit-cell small {
+  font-size: 0.76rem;
+  min-height: 1em;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  padding: 8px 12px;
+  font-weight: 600;
+  min-width: 48px;
+}
+
+input[type="number"] {
+  text-align: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  min-width: 0;
+}
+
+.step-out {
+  min-height: var(--tap-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.children-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .children-grid { grid-template-columns: 1fr }
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 560px) {
+  .mode-row { grid-template-columns: 1fr }
+}
+
+.mode-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 10px 12px;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.swatch-net { background: var(--accent) }
+.swatch-thresh { background: var(--warn) }
+.swatch-bs { background: #5a6d8a }
+
+.svg-wrap {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 8px;
+}
+
+#abateSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-ghost {
+  flex: 0 0 auto;
+  padding-inline: 16px;
+}
+
+.btn-ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Help dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop { background: #262d294d }
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0 }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem }
+p { margin-top: 0.25rem }
+
+.help-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  margin-top: 0.75rem;
+}
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted) }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--soft);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.94rem;
+  max-width: min(92vw, 24rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast.has-action { pointer-events: auto }
+#toast:popover-open, #toast.show { opacity: 1 }
+#undoBtn {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+#undoBtn[hidden] { display: none }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">NZ Working for Families</strong>
+          <span class="region-badge" data-text="regionBadge">NZ Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Working for Families</span>
+        <span id="statusPill" class="status-pill" data-status="abating">Abating at 27¢ per $1</span>
+      </div>
+      <div class="hero-metric" dir="ltr">
+        <div class="primary-fig">
+          <output id="weeklyValue">$0.00</output>
+          <span class="unit" data-text="perWeek">/ wk</span>
+        </div>
+        <div class="secondary-figs">
+          <span id="annualValue" class="num sub-metric">$0 / yr</span>
+          <span id="fortnightValue" class="num sub-metric muted">$0 / fn</span>
+        </div>
+      </div>
+      <div class="credit-pills">
+        <div class="credit-cell">
+          <span data-text="ftcLabel">Family Tax Credit</span>
+          <strong id="ftcVal" class="num" dir="ltr">$0 / wk</strong>
+          <small id="ftcSub" class="muted num" dir="ltr">$0 / yr</small>
+        </div>
+        <div class="credit-cell">
+          <span data-text="iwtcLabel">In-Work Tax Credit</span>
+          <strong id="iwtcVal" class="num" dir="ltr">$0 / wk</strong>
+          <small id="iwtcSub" class="muted num" dir="ltr">$0 / yr</small>
+        </div>
+        <div class="credit-cell">
+          <span data-text="bsLabel">Best Start</span>
+          <strong id="bsVal" class="num" dir="ltr">$0 / wk</strong>
+          <small id="bsSub" class="muted num" dir="ltr">$0 / yr</small>
+        </div>
+        <div class="credit-cell">
+          <span data-text="abatementLabel">Total abatement</span>
+          <strong id="abateVal" class="num warn-text" dir="ltr">−$0 / yr</strong>
+          <small id="cutoffSub" class="muted num" dir="ltr"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="income" class="label" data-text="incomeLabel">Annual family income (NZD, before tax)</label>
+          <small class="muted" data-text="incomeHint">27% abatement begins above $42,700/yr</small>
+        </div>
+        <div class="stepper">
+          <button id="incomeDown" type="button" aria-label="-$5,000">−$5k</button>
+          <input id="income" type="number" inputmode="numeric" min="0" max="250000" step="500" value="55000">
+          <button id="incomeUp" type="button" aria-label="+$5,000">+$5k</button>
+        </div>
+        <input id="incomeRange" type="range" min="0" max="150000" step="1000" value="55000" aria-label="Annual family income slider">
+      </div>
+
+      <div class="children-grid">
+        <div class="field">
+          <span class="label" data-text="childrenLabel">Dependent children</span>
+          <div class="stepper">
+            <button id="childrenDown" type="button" aria-label="Decrease dependent children">−</button>
+            <output id="childrenVal" class="step-out num" dir="ltr">1</output>
+            <button id="childrenUp" type="button" aria-label="Increase dependent children">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="bsUnder1Label">Under age 1 (Year 1)</span>
+          <div class="stepper">
+            <button id="bsUnder1Down" type="button" aria-label="Decrease under age 1 children">−</button>
+            <output id="bsUnder1Val" class="step-out num" dir="ltr">0</output>
+            <button id="bsUnder1Up" type="button" aria-label="Increase under age 1 children">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="bsAge1to2Label">Age 1–2 (Years 2–3)</span>
+          <div class="stepper">
+            <button id="bsAge1to2Down" type="button" aria-label="Decrease age 1 to 2 children">−</button>
+            <output id="bsAge1to2Val" class="step-out num" dir="ltr">0</output>
+            <button id="bsAge1to2Up" type="button" aria-label="Increase age 1 to 2 children">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="iwtcModeLabel">In-Work Tax Credit eligibility</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-iwtc="yes" data-text="iwtcYes">In paid work (30h+ couple / 20h+ sole)</button>
+          <button type="button" class="mode-btn" data-iwtc="no" data-text="iwtcNo">Not in qualifying work / main benefit</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Entitlement vs. Family Income ($0–$150k)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendTotal">Weekly WFF</span></span>
+          <span class="leg-item"><i class="swatch swatch-thresh"></i><span data-text="chartLegendThreshold">$42.7k threshold</span></span>
+          <span class="leg-item" id="bsLegendItem" hidden><i class="swatch swatch-bs"></i><span data-text="chartLegendBs">$79k Best Start</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="abateSvg" viewBox="0 0 640 224" role="img" aria-label="Working for Families abatement curve"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; 2025–2026 IRD Rates</h3>
+      <p data-text="regionNotice"></p>
+      <p class="disclaimer" data-text="disclaimerDetail"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nz-working-families&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class New Zealand-specific app: UI supports English (en).
+// Any unsupported primary browser language falls back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "NZ Working for Families",
+    "regionBadge": "NZ Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated Working for Families",
+    "perWeek": "/ wk",
+    "perYear": "/ yr",
+    "perFortnight": "/ fn",
+    "statusFull": "Full entitlement (below $42,700)",
+    "statusAbating": "Abating at 27¢ per $1",
+    "statusBestStart": "Best Start only",
+    "statusZero": "Abated to $0",
+    "statusNone": "Add a dependent child",
+    "ftcLabel": "Family Tax Credit",
+    "iwtcLabel": "In-Work Tax Credit",
+    "bsLabel": "Best Start",
+    "abatementLabel": "Total abatement",
+    "incomeLabel": "Annual family income (NZD, before tax)",
+    "incomeHint": "27% abatement begins above $42,700/yr",
+    "childrenLabel": "Dependent children",
+    "bsUnder1Label": "Under age 1 (Year 1)",
+    "bsAge1to2Label": "Age 1–2 (Years 2–3)",
+    "iwtcModeLabel": "In-Work Tax Credit eligibility",
+    "iwtcYes": "In paid work (30h+ couple / 20h+ sole)",
+    "iwtcNo": "Not in qualifying work / main benefit",
+    "chartTitle": "Entitlement vs. Family Income ($0–$150k)",
+    "chartLegendTotal": "Weekly WFF",
+    "chartLegendThreshold": "$42.7k threshold",
+    "chartLegendBs": "$79k Best Start",
+    "cutoffLabel": "FTC + IWTC reaches $0 at",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (NZ IRD 2025–2026 rates). Not official legal, tax, or financial advice.",
+    "regionHeading": "Applicable Region & 2025–2026 IRD Rates",
+    "regionNotice": "Designed for New Zealand (NZ) residents only using Inland Revenue (IRD) Working for Families rates effective 1 April 2025 – 31 March 2026 (IR271): Family Tax Credit $7,524/yr ($144.69/wk) for eldest child and $6,130/yr ($117.88/wk) per subsequent child; In-Work Tax Credit $5,044/yr ($97/wk) for 1–3 children plus $780/yr ($15/wk) each from the 4th child; 27% abatement above $42,700/yr (reducing FTC first, then IWTC); Best Start $3,838/yr ($73.81/wk) universal in Year 1 and abated at 21% above $79,000/yr in Years 2–3.",
+    "disclaimerDetail": "Local estimate only — not official legal, tax, or financial advice. Excludes Minimum Family Tax Credit and Accommodation Supplement. Official IRD weekly payment tables (IR271) use whole-dollar rounding and depend on exact days in care and shared-care splits.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// New Zealand IRD Working for Families (2025-2026 tax year: 1 April 2025 - 31 March 2026).
+// All monetary inputs and outputs are in NZD.
+const WFF_RATES_2025_2026 = Object.freeze({
+  taxYearLabel: '2025–2026 (1 Apr 2025 – 31 Mar 2026)',
+  ftcEldestAnnual: 7524,
+  ftcSubsequentAnnual: 6130,
+  iwtcBaseAnnual: 5044, // $97/wk for 1-3 children
+  iwtcExtraChildAnnual: 780, // +$15/wk per 4th+ child
+  abatementThreshold: 42700,
+  abatementRate: 0.27,
+  bestStartAnnual: 3838,
+  bestStartThreshold: 79000,
+  bestStartAbatementRate: 0.21,
+  weeksPerYear: 52,
+  fortnightsPerYear: 26
+});
+
+const CHART_MIN = 0;
+const CHART_MAX = 150000;
+const CHART_STEP = 2500;
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function clampInt(val, min, max, fallback) {
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const familyIncome = Math.round(clampNumber(input.familyIncome, 0, 250000, 55000));
+  const children = clampInt(input.children, 0, 10, 1);
+  const bsUnder1 = clampInt(input.bsUnder1, 0, children, 0);
+  const bsAge1to2 = clampInt(input.bsAge1to2, 0, Math.max(0, children - bsUnder1), 0);
+  const inPaidWork = input.inPaidWork !== false;
+  return { familyIncome, children, bsUnder1, bsAge1to2, inPaidWork };
+}
+
+function evaluateWorkingForFamilies(input = {}) {
+  const cfg = normalizeConfig(input);
+  const r = WFF_RATES_2025_2026;
+
+  // Family Tax Credit (FTC): eldest child + subsequent children.
+  const ftcFullAnnual = cfg.children <= 0
+    ? 0
+    : r.ftcEldestAnnual + (cfg.children - 1) * r.ftcSubsequentAnnual;
+
+  // In-Work Tax Credit (IWTC): requires at least 1 child and qualifying paid work.
+  const iwtcFullAnnual = (cfg.children <= 0 || !cfg.inPaidWork)
+    ? 0
+    : r.iwtcBaseAnnual + Math.max(0, cfg.children - 3) * r.iwtcExtraChildAnnual;
+
+  // 27% abatement above $42,700 reduces FTC first, then IWTC.
+  const excessIncome = Math.max(0, cfg.familyIncome - r.abatementThreshold);
+  const rawMainAbatement = excessIncome * r.abatementRate;
+
+  const ftcAbatedAnnual = Math.min(ftcFullAnnual, rawMainAbatement);
+  const ftcAnnual = Math.max(0, ftcFullAnnual - ftcAbatedAnnual);
+  const leftoverAbatement = Math.max(0, rawMainAbatement - ftcFullAnnual);
+
+  const iwtcAbatedAnnual = Math.min(iwtcFullAnnual, leftoverAbatement);
+  const iwtcAnnual = Math.max(0, iwtcFullAnnual - iwtcAbatedAnnual);
+
+  // Best Start Tax Credit: Year 1 (under age 1) universal; Years 2-3 (ages 1-2) 21% abatement over $79,000.
+  const bsYear1Annual = cfg.bsUnder1 * r.bestStartAnnual;
+  const bsYear23FullAnnual = cfg.bsAge1to2 * r.bestStartAnnual;
+  const bsAbatement = cfg.bsAge1to2 > 0
+    ? Math.min(bsYear23FullAnnual, Math.max(0, (cfg.familyIncome - r.bestStartThreshold) * r.bestStartAbatementRate))
+    : 0;
+  const bsYear23Annual = Math.max(0, bsYear23FullAnnual - bsAbatement);
+  const bsAnnual = bsYear1Annual + bsYear23Annual;
+
+  const totalFullAnnual = ftcFullAnnual + iwtcFullAnnual + bsYear1Annual + bsYear23FullAnnual;
+  const totalAbatementAnnual = ftcAbatedAnnual + iwtcAbatedAnnual + bsAbatement;
+  const totalAnnual = ftcAnnual + iwtcAnnual + bsAnnual;
+
+  const totalWeekly = totalAnnual / r.weeksPerYear;
+  const totalFortnightly = totalAnnual / r.fortnightsPerYear;
+  const ftcWeekly = ftcAnnual / r.weeksPerYear;
+  const iwtcWeekly = iwtcAnnual / r.weeksPerYear;
+  const bsWeekly = bsAnnual / r.weeksPerYear;
+
+  const mainFullAnnual = ftcFullAnnual + iwtcFullAnnual;
+  const mainCutoffIncome = mainFullAnnual > 0
+    ? Math.round(r.abatementThreshold + mainFullAnnual / r.abatementRate)
+    : r.abatementThreshold;
+  const bsCutoffIncome = cfg.bsAge1to2 > 0
+    ? Math.round(r.bestStartThreshold + bsYear23FullAnnual / r.bestStartAbatementRate)
+    : null;
+
+  let status = 'full';
+  if (cfg.children === 0) status = 'none';
+  else if (totalAnnual <= 0.005) status = 'zero';
+  else if (ftcAnnual + iwtcAnnual <= 0.005 && bsAnnual > 0) status = 'beststart';
+  else if (totalAbatementAnnual > 0.005) status = 'abating';
+
+  return {
+    config: cfg,
+    status,
+    ftcFullAnnual,
+    iwtcFullAnnual,
+    bsYear1Annual,
+    bsYear23FullAnnual,
+    bsYear23Annual,
+    ftcAbatedAnnual,
+    iwtcAbatedAnnual,
+    bsAbatement,
+    ftcAnnual,
+    iwtcAnnual,
+    bsAnnual,
+    ftcWeekly,
+    iwtcWeekly,
+    bsWeekly,
+    totalFullAnnual,
+    totalAbatementAnnual,
+    totalAnnual,
+    totalWeekly,
+    totalFortnightly,
+    mainCutoffIncome,
+    bsCutoffIncome
+  };
+}
+
+function computeAbatementCurve(input = {}) {
+  const cfg = normalizeConfig(input);
+  const current = evaluateWorkingForFamilies(cfg);
+  const stops = new Set();
+  for (let inc = CHART_MIN; inc <= CHART_MAX; inc += CHART_STEP) stops.add(inc);
+  stops.add(WFF_RATES_2025_2026.abatementThreshold);
+  if (cfg.bsAge1to2 > 0) stops.add(WFF_RATES_2025_2026.bestStartThreshold);
+  if (current.mainCutoffIncome >= CHART_MIN && current.mainCutoffIncome <= CHART_MAX) {
+    stops.add(current.mainCutoffIncome);
+  }
+  if (current.bsCutoffIncome !== null && current.bsCutoffIncome >= CHART_MIN && current.bsCutoffIncome <= CHART_MAX) {
+    stops.add(current.bsCutoffIncome);
+  }
+  const sorted = [...stops].sort((a, b) => a - b);
+  const points = sorted.map(inc => {
+    const res = evaluateWorkingForFamilies({ ...cfg, familyIncome: inc });
+    return {
+      income: inc,
+      totalAnnual: res.totalAnnual,
+      totalWeekly: res.totalWeekly,
+      ftcAnnual: res.ftcAnnual,
+      iwtcAnnual: res.iwtcAnnual,
+      bsAnnual: res.bsAnnual
+    };
+  });
+  return { points, current };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    WFF_RATES_2025_2026,
+    CHART_MIN,
+    CHART_MAX,
+    normalizeConfig,
+    evaluateWorkingForFamilies,
+    computeAbatementCurve
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'nz-working-families.language';
+const stateKey = 'nz-working-families.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  familyIncome: 55000,
+  children: 1,
+  bsUnder1: 0,
+  bsAge1to2: 0,
+  inPaidWork: true
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private browsing errors gracefully.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmtMoney(amount, decimals = 0) {
+  return '$' + Number(amount).toLocaleString('en-NZ', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'nz-working-families', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+function renderChart(curve, t) {
+  const svg = el('abateSvg');
+  if (!svg) return;
+  const { points, current } = curve;
+  const W = 640;
+  const H = 224;
+  const pad = { top: 18, right: 20, bottom: 32, left: 54 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const maxWeekly = Math.max(200, ...points.map(p => p.totalWeekly), current.totalWeekly) * 1.1;
+  const xOf = inc => pad.left + ((Math.min(CHART_MAX, Math.max(CHART_MIN, inc)) - CHART_MIN) / (CHART_MAX - CHART_MIN)) * plotW;
+  const yOf = wk => pad.top + plotH - (Math.max(0, wk) / maxWeekly) * plotH;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const make = (tag, attrs = {}) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+  svg.replaceChildren();
+
+  // Horizontal grid lines
+  const gridSteps = 4;
+  for (let i = 0; i <= gridSteps; i++) {
+    const val = (maxWeekly * i) / gridSteps;
+    const y = yOf(val);
+    svg.append(make('line', {
+      x1: pad.left, y1: y.toFixed(1), x2: W - pad.right, y2: y.toFixed(1),
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    const lbl = make('text', {
+      x: pad.left - 8, y: (y + 4).toFixed(1),
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+    });
+    lbl.textContent = '$' + Math.round(val);
+    svg.append(lbl);
+  }
+
+  // X-axis ticks
+  for (const inc of [0, 42700, 79000, 115000, 150000]) {
+    const x = xOf(inc);
+    const lbl = make('text', {
+      x: x.toFixed(1), y: H - 10,
+      'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11
+    });
+    lbl.textContent = inc === 0 ? '$0' : '$' + (inc / 1000).toFixed(inc % 1000 ? 1 : 0) + 'k';
+    svg.append(lbl);
+  }
+
+  // $42.7k threshold vertical dashed line
+  const tx = xOf(WFF_RATES_2025_2026.abatementThreshold);
+  svg.append(make('line', {
+    x1: tx.toFixed(1), y1: pad.top, x2: tx.toFixed(1), y2: pad.top + plotH,
+    stroke: '#9a5b13', 'stroke-width': 1.5, 'stroke-dasharray': '4 4'
+  }));
+
+  // $79k Best Start threshold vertical dashed line (when Year 2-3 Best Start selected)
+  if (current.config.bsAge1to2 > 0) {
+    const bx = xOf(WFF_RATES_2025_2026.bestStartThreshold);
+    svg.append(make('line', {
+      x1: bx.toFixed(1), y1: pad.top, x2: bx.toFixed(1), y2: pad.top + plotH,
+      stroke: '#5a6d8a', 'stroke-width': 1.5, 'stroke-dasharray': '4 4'
+    }));
+  }
+
+  // Area & line path
+  if (points.length > 1) {
+    const linePts = points.map(p => `${xOf(p.income).toFixed(1)},${yOf(p.totalWeekly).toFixed(1)}`);
+    const areaD = `M ${xOf(points[0].income).toFixed(1)},${(pad.top + plotH).toFixed(1)} L ${linePts.join(' L ')} L ${xOf(points.at(-1).income).toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
+    svg.append(make('path', { d: areaD, fill: '#245343', 'fill-opacity': '0.12' }));
+    svg.append(make('polyline', {
+      points: linePts.join(' '),
+      fill: 'none', stroke: '#245343', 'stroke-width': 2.5,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    }));
+  }
+
+  // Current income marker
+  const cx = xOf(current.config.familyIncome);
+  const cy = yOf(current.totalWeekly);
+  svg.append(make('circle', {
+    cx: cx.toFixed(1), cy: cy.toFixed(1), r: 5.5,
+    fill: '#d4a23f', stroke: '#fffef9', 'stroke-width': 2
+  }));
+
+  const bsLegend = el('bsLegendItem');
+  if (bsLegend) bsLegend.hidden = current.config.bsAge1to2 === 0;
+  svg.setAttribute('aria-label', `${t.chartTitle}: ${fmtMoney(current.totalWeekly, 2)} ${t.perWeek}`);
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = evaluateWorkingForFamilies(state);
+  const curve = computeAbatementCurve(state);
+
+  const statusMap = {
+    full: t.statusFull,
+    abating: t.statusAbating,
+    beststart: t.statusBestStart,
+    zero: t.statusZero,
+    none: t.statusNone
+  };
+  const pill = el('statusPill');
+  pill.dataset.status = res.status;
+  pill.textContent = statusMap[res.status] || t.statusAbating;
+
+  el('weeklyValue').textContent = fmtMoney(res.totalWeekly, 2);
+  el('annualValue').textContent = `${fmtMoney(res.totalAnnual, 0)} ${t.perYear}`;
+  el('fortnightValue').textContent = `${fmtMoney(res.totalFortnightly, 2)} ${t.perFortnight}`;
+
+  el('ftcVal').textContent = `${fmtMoney(res.ftcWeekly, 2)} ${t.perWeek}`;
+  el('ftcSub').textContent = `${fmtMoney(res.ftcAnnual, 0)} ${t.perYear}`;
+  el('iwtcVal').textContent = `${fmtMoney(res.iwtcWeekly, 2)} ${t.perWeek}`;
+  el('iwtcSub').textContent = `${fmtMoney(res.iwtcAnnual, 0)} ${t.perYear}`;
+  el('bsVal').textContent = `${fmtMoney(res.bsWeekly, 2)} ${t.perWeek}`;
+  el('bsSub').textContent = `${fmtMoney(res.bsAnnual, 0)} ${t.perYear}`;
+  el('abateVal').textContent = `−${fmtMoney(res.totalAbatementAnnual, 0)} ${t.perYear}`;
+  el('cutoffSub').textContent = (res.ftcFullAnnual + res.iwtcFullAnnual) > 0
+    ? `${t.cutoffLabel} ${fmtMoney(res.mainCutoffIncome, 0)}`
+    : '';
+
+  const incomeInput = el('income');
+  if (document.activeElement !== incomeInput) incomeInput.value = String(state.familyIncome);
+  el('incomeRange').value = String(Math.min(150000, state.familyIncome));
+
+  el('childrenVal').textContent = String(state.children);
+  el('bsUnder1Val').textContent = String(state.bsUnder1);
+  el('bsAge1to2Val').textContent = String(state.bsAge1to2);
+
+  el('childrenDown').disabled = state.children <= 0;
+  el('childrenUp').disabled = state.children >= 10;
+  el('bsUnder1Down').disabled = state.bsUnder1 <= 0;
+  el('bsUnder1Up').disabled = (state.bsUnder1 + state.bsAge1to2) >= state.children;
+  el('bsAge1to2Down').disabled = state.bsAge1to2 <= 0;
+  el('bsAge1to2Up').disabled = (state.bsUnder1 + state.bsAge1to2) >= state.children;
+
+  for (const btn of document.querySelectorAll('.mode-btn')) {
+    const active = (btn.dataset.iwtc === 'yes') === state.inPaidWork;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  }
+
+  renderChart(curve, t);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+el('incomeDown').onclick = () => updateState({ familyIncome: Math.max(0, state.familyIncome - 5000) });
+el('incomeUp').onclick = () => updateState({ familyIncome: Math.min(250000, state.familyIncome + 5000) });
+el('income').oninput = e => {
+  const n = Number(e.target.value);
+  if (Number.isFinite(n)) updateState({ familyIncome: n });
+};
+el('income').onblur = () => { el('income').value = String(state.familyIncome); };
+el('incomeRange').oninput = e => updateState({ familyIncome: Number(e.target.value) });
+
+el('childrenDown').onclick = () => updateState({ children: state.children - 1 });
+el('childrenUp').onclick = () => updateState({ children: state.children + 1 });
+el('bsUnder1Down').onclick = () => updateState({ bsUnder1: state.bsUnder1 - 1 });
+el('bsUnder1Up').onclick = () => updateState({ bsUnder1: state.bsUnder1 + 1 });
+el('bsAge1to2Down').onclick = () => updateState({ bsAge1to2: state.bsAge1to2 - 1 });
+el('bsAge1to2Up').onclick = () => updateState({ bsAge1to2: state.bsAge1to2 + 1 });
+
+for (const btn of document.querySelectorAll('.mode-btn')) {
+  btn.onclick = () => updateState({ inPaidWork: btn.dataset.iwtc === 'yes' });
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = evaluateWorkingForFamilies(state);
+  const lines = [
+    `${t.appTitle} (IRD 2025–2026)`,
+    `Family income: ${fmtMoney(state.familyIncome)}/yr | Children: ${state.children} (Under 1: ${state.bsUnder1}, Age 1–2: ${state.bsAge1to2})`,
+    `Total: ${fmtMoney(res.totalWeekly, 2)}/wk (${fmtMoney(res.totalAnnual, 0)}/yr)`,
+    `- ${t.ftcLabel}: ${fmtMoney(res.ftcWeekly, 2)}/wk (${fmtMoney(res.ftcAnnual, 0)}/yr)`,
+    `- ${t.iwtcLabel}: ${fmtMoney(res.iwtcWeekly, 2)}/wk (${fmtMoney(res.iwtcAnnual, 0)}/yr)`,
+    `- ${t.bsLabel}: ${fmtMoney(res.bsWeekly, 2)}/wk (${fmtMoney(res.bsAnnual, 0)}/yr)`,
+    `- ${t.abatementLabel}: −${fmtMoney(res.totalAbatementAnnual, 0)}/yr`
+  ];
+  const text = lines.join('\n');
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  lastUndoSnapshot = { ...state };
+  updateState(DEFAULT_STATE);
+  showToast(t.resetDone, { canUndo: true, durationMs: 3600 });
+};
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    if (!lastUndoSnapshot) return;
+    updateState(lastUndoSnapshot);
+    lastUndoSnapshot = null;
+    toast.classList.remove('show', 'has-action');
+    undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  };
+}
+
+translate();
+</script>
+</body>
+</html>

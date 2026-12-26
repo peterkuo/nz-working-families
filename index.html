@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NZ Working for Families Calculator — estimate Family Tax Credit, In-Work Tax Credit, and Best Start weekly and annual payments with 27% IRD abatement offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NZ Working for Families">
+  <meta property="og:description" content="Estimate New Zealand IRD Working for Families (FTC, IWTC, Best Start) weekly and annual payments with 27% abatement offline.">
+  <title>NZ Working for Families</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">NZ Working for Families</strong>
+          <span class="region-badge" data-text="regionBadge">NZ Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated Working for Families</span>
+        <span id="statusPill" class="status-pill" data-status="abating">Abating at 27¢ per $1</span>
+      </div>
+      <div class="hero-metric" dir="ltr">
+        <div class="primary-fig">
+          <output id="weeklyValue">$0.00</output>
+          <span class="unit" data-text="perWeek">/ wk</span>
+        </div>
+        <div class="secondary-figs">
+          <span id="annualValue" class="num sub-metric">$0 / yr</span>
+          <span id="fortnightValue" class="num sub-metric muted">$0 / fn</span>
+        </div>
+      </div>
+      <div class="credit-pills">
+        <div class="credit-cell">
+          <span data-text="ftcLabel">Family Tax Credit</span>
+          <strong id="ftcVal" class="num" dir="ltr">$0 / wk</strong>
+          <small id="ftcSub" class="muted num" dir="ltr">$0 / yr</small>
+        </div>
+        <div class="credit-cell">
+          <span data-text="iwtcLabel">In-Work Tax Credit</span>
+          <strong id="iwtcVal" class="num" dir="ltr">$0 / wk</strong>
+          <small id="iwtcSub" class="muted num" dir="ltr">$0 / yr</small>
+        </div>
+        <div class="credit-cell">
+          <span data-text="bsLabel">Best Start</span>
+          <strong id="bsVal" class="num" dir="ltr">$0 / wk</strong>
+          <small id="bsSub" class="muted num" dir="ltr">$0 / yr</small>
+        </div>
+        <div class="credit-cell">
+          <span data-text="abatementLabel">Total abatement</span>
+          <strong id="abateVal" class="num warn-text" dir="ltr">−$0 / yr</strong>
+          <small id="cutoffSub" class="muted num" dir="ltr"></small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="income" class="label" data-text="incomeLabel">Annual family income (NZD, before tax)</label>
+          <small class="muted" data-text="incomeHint">27% abatement begins above $42,700/yr</small>
+        </div>
+        <div class="stepper">
+          <button id="incomeDown" type="button" aria-label="-$5,000">−$5k</button>
+          <input id="income" type="number" inputmode="numeric" min="0" max="250000" step="500" value="55000">
+          <button id="incomeUp" type="button" aria-label="+$5,000">+$5k</button>
+        </div>
+        <input id="incomeRange" type="range" min="0" max="150000" step="1000" value="55000" aria-label="Annual family income slider">
+      </div>
+
+      <div class="children-grid">
+        <div class="field">
+          <span class="label" data-text="childrenLabel">Dependent children</span>
+          <div class="stepper">
+            <button id="childrenDown" type="button" aria-label="Decrease dependent children">−</button>
+            <output id="childrenVal" class="step-out num" dir="ltr">1</output>
+            <button id="childrenUp" type="button" aria-label="Increase dependent children">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="bsUnder1Label">Under age 1 (Year 1)</span>
+          <div class="stepper">
+            <button id="bsUnder1Down" type="button" aria-label="Decrease under age 1 children">−</button>
+            <output id="bsUnder1Val" class="step-out num" dir="ltr">0</output>
+            <button id="bsUnder1Up" type="button" aria-label="Increase under age 1 children">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="bsAge1to2Label">Age 1–2 (Years 2–3)</span>
+          <div class="stepper">
+            <button id="bsAge1to2Down" type="button" aria-label="Decrease age 1 to 2 children">−</button>
+            <output id="bsAge1to2Val" class="step-out num" dir="ltr">0</output>
+            <button id="bsAge1to2Up" type="button" aria-label="Increase age 1 to 2 children">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="iwtcModeLabel">In-Work Tax Credit eligibility</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-iwtc="yes" data-text="iwtcYes">In paid work (30h+ couple / 20h+ sole)</button>
+          <button type="button" class="mode-btn" data-iwtc="no" data-text="iwtcNo">Not in qualifying work / main benefit</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Entitlement vs. Family Income ($0–$150k)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendTotal">Weekly WFF</span></span>
+          <span class="leg-item"><i class="swatch swatch-thresh"></i><span data-text="chartLegendThreshold">$42.7k threshold</span></span>
+          <span class="leg-item" id="bsLegendItem" hidden><i class="swatch swatch-bs"></i><span data-text="chartLegendBs">$79k Best Start</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="abateSvg" viewBox="0 0 640 224" role="img" aria-label="Working for Families abatement curve"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; 2025–2026 IRD Rates</h3>
+      <p data-text="regionNotice"></p>
+      <p class="disclaimer" data-text="disclaimerDetail"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="nz-working-families.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nz-working-families&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
