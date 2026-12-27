@@ -35,6 +35,9 @@
 - `node ..\webapp-kit\tools\stability-lint.mjs nz-working-families --strict`：PASS（0 error, 0 warn）
 - `node ..\webapp-kit\tools\stability-smoke.mjs nz-working-families`：PASS（於併發閘門槽位保護下通過 5 關無頭瀏覽器煙霧測試）
 
+## Wave 2 修繕紀錄（`v002`）
+- 補全域 `[hidden] { display: none !important; }` 修復 `#bsLegendItem` `LIVE_HIDDEN_BUG`（R105）、`#toast` 補預設 `display: none` 與 `:popover-open` 顯示防護（R154）、單欄 Grid（`body`/`main`/`.card`/`.field`）補 `grid-template-columns: minmax(0, 1fr)`（R157）。
+
 ## 待辦與下一步
 
 1. 由「GH 發布員」單線建倉 `peterkuo/nz-working-families`、推送 `main`、啟用 Pages 並投遞 `directory-queue`（帶 `data-region="NZ"` 與 `Beta` 標記）。

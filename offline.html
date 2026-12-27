@@ -33,6 +33,7 @@
 }
 
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 40px }
@@ -49,6 +50,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
@@ -56,6 +58,7 @@ main {
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -146,6 +149,7 @@ button:disabled { opacity: 0.52; cursor: default }
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -259,6 +263,7 @@ button:disabled { opacity: 0.52; cursor: default }
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
 }
@@ -570,7 +575,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   color: var(--surface);
   font-size: 0.94rem;
   max-width: min(92vw, 24rem);
-  display: inline-flex;
+  display: none;
   align-items: center;
   gap: 10px;
   text-align: center;
@@ -580,7 +585,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   transition: opacity 0.18s ease;
 }
 #toast.has-action { pointer-events: auto }
-#toast:popover-open, #toast.show { opacity: 1 }
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1 }
 #undoBtn {
   min-width: auto;
   min-height: 32px;
@@ -790,7 +795,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
