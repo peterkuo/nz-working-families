@@ -39,3 +39,11 @@
 
 1. 由「GH 發布員」單線建倉 `peterkuo/nz-working-families`、推送 `main`、啟用 Pages 並投遞 `directory-queue`（帶 `data-region="NZ"` 與 `Beta` 標記）。
 2. 待日後轉正式版時補齊 18 語系 UI 翻譯並執行 Persona QA。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T00:39:25.834Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/nz-working-families（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/nz-working-families/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs nz-working-families --sync --queue` 投遞至 `webApps` 待合批收錄。
