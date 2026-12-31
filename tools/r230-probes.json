@@ -1,0 +1,197 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "54,900",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "44900",
+        4490000
+      ],
+      [
+        "54900.50",
+        5490050
+      ],
+      [
+        "79000",
+        7900000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "54900.555",
+        null
+      ]
+    ],
+    "basis": "NZ-WFF-INCOME: Strict NZD 2-decimal parser (0..1,000,000.00 in cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "familyIncomeField": {
+      "field": "familyIncomeNzd",
+      "outputId": "abatementAnnualCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "54900",
+        275000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000001",
+          null
+        ],
+        [
+          "54,900",
+          null
+        ],
+        [
+          "54900.123",
+          null
+        ]
+      ],
+      "basis": "Annual family scheme income in NZD (0..1,000,000.00, ungrouped, 2dp)"
+    },
+    "grossWffField": {
+      "field": "grossFtcAndIwtcAnnualNzd",
+      "outputId": "netWffAnnualCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10000",
+        725000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "100001",
+          null
+        ],
+        [
+          "10,000",
+          null
+        ],
+        [
+          "10000.123",
+          null
+        ]
+      ],
+      "basis": "Pre-abatement FTC + IWTC annual entitlement in NZD (0..100,000.00, ungrouped, 2dp)"
+    },
+    "bestStartChildrenField": {
+      "field": "bestStartChildren",
+      "outputId": "netBestStartAnnualCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1",
+        400400
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "-1",
+          null
+        ]
+      ],
+      "basis": "Best Start eligible children enum (0 / 1 / 2 / 3)"
+    },
+    "payCycleField": {
+      "field": "payCycle",
+      "outputId": "perCycleNetCents",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "fortnightly",
+        27885
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "monthly",
+          null
+        ],
+        [
+          "daily",
+          null
+        ]
+      ],
+      "basis": "Payment display cycle enum (weekly / fortnightly / annual)"
+    }
+  },
+  "boundaries": {
+    "wffThreshold44900": {
+      "field": "familyIncomeNzd",
+      "outputId": "abatementAnnualCents",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "44899.99",
+        0
+      ],
+      "at": [
+        "44900",
+        0
+      ],
+      "after": [
+        "44900.02",
+        1
+      ],
+      "basis": "IRD 2026-27 FTC/IWTC abatement threshold: <= NZ$44,900 has NZ$0.00 abatement; NZ$44,900.02 produces first NZ$0.01 (2c * 0.275 = 0.55c -> 1c)"
+    },
+    "bestStartThreshold79000": {
+      "field": "familyIncomeNzd",
+      "outputId": "bsExcessIncomeCents",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "78999.99",
+        0
+      ],
+      "at": [
+        "79000",
+        0
+      ],
+      "after": [
+        "79000.01",
+        1
+      ],
+      "basis": "IRD 2026-27 Best Start Year-1 income test threshold: <= NZ$79,000 has NZ$0.00 excess; NZ$79,000.01 has NZ$0.01 excess subject to 21% abatement"
+    }
+  }
+}

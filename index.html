@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="NZ">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="NZ Working for Families Calculator — estimate Family Tax Credit, In-Work Tax Credit, and Best Start weekly and annual payments with 27% IRD abatement offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Offline New Zealand IRD 2026–27 Working for Families Tax Credits calculator: NZ$44,900 abatement threshold at 27.5%, In-Work Tax Credit up to NZ$147/wk (NZ$7,670/yr), and Best Start NZ$77/wk income-tested above NZ$79,000 from Year 1.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NZ Working for Families">
-  <meta property="og:description" content="Estimate New Zealand IRD Working for Families (FTC, IWTC, Best Start) weekly and annual payments with 27% abatement offline.">
-  <title>NZ Working for Families</title>
+  <meta property="og:title" content="NZ Working for Families (2026–27)">
+  <meta property="og:description" content="Calculate New Zealand IRD 2026–27 Working for Families Tax Credits (FTC, IWTC, Best Start) with NZ$44,900 / 27.5% abatement offline.">
+  <title>NZ Working for Families (2026–27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,190 +29,190 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle" data-text="appTitle">NZ Working for Families</strong>
-          <span class="region-badge" data-text="regionBadge">NZ Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M5 12l7-5 7 5M7.5 11v6.5h9V11M10.5 17.5v-3.5h3v3.5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">NZ Working for Families</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">IRD 2026–27 · NZ$44,900 @ 27.5% · IWTC NZ$147/wk · Best Start NZ$77/wk</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="nz-working-families-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated Working for Families</span>
-        <span id="statusPill" class="status-pill" data-status="abating">Abating at 27¢ per $1</span>
-      </div>
-      <div class="hero-metric" dir="ltr">
-        <div class="primary-fig">
-          <output id="weeklyValue">$0.00</output>
-          <span class="unit" data-text="perWeek">/ wk</span>
-        </div>
-        <div class="secondary-figs">
-          <span id="annualValue" class="num sub-metric">$0 / yr</span>
-          <span id="fortnightValue" class="num sub-metric muted">$0 / fn</span>
-        </div>
-      </div>
-      <div class="credit-pills">
-        <div class="credit-cell">
-          <span data-text="ftcLabel">Family Tax Credit</span>
-          <strong id="ftcVal" class="num" dir="ltr">$0 / wk</strong>
-          <small id="ftcSub" class="muted num" dir="ltr">$0 / yr</small>
-        </div>
-        <div class="credit-cell">
-          <span data-text="iwtcLabel">In-Work Tax Credit</span>
-          <strong id="iwtcVal" class="num" dir="ltr">$0 / wk</strong>
-          <small id="iwtcSub" class="muted num" dir="ltr">$0 / yr</small>
-        </div>
-        <div class="credit-cell">
-          <span data-text="bsLabel">Best Start</span>
-          <strong id="bsVal" class="num" dir="ltr">$0 / wk</strong>
-          <small id="bsSub" class="muted num" dir="ltr">$0 / yr</small>
-        </div>
-        <div class="credit-cell">
-          <span data-text="abatementLabel">Total abatement</span>
-          <strong id="abateVal" class="num warn-text" dir="ltr">−$0 / yr</strong>
-          <small id="cutoffSub" class="muted num" dir="ltr"></small>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">IRD 2026–27 (1 Apr 2026 – 31 Mar 2027): NZ$44,900 Threshold @ 27.5% · IWTC Max NZ$147/wk (NZ$7,670/yr) · Best Start NZ$77/wk Above NZ$79,000 @ 21%</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Working for Families Summary">
+      <div class="ms-item"><span data-text="msNetAnnual">Net Annual</span><strong id="msNetAnnualVal">NZ$7,250.00</strong></div>
+      <div class="ms-item"><span data-text="msPerCycle">Per Cycle</span><strong id="msPerCycleVal">NZ$139.42</strong></div>
+      <div class="ms-item"><span data-text="msAbatement">Abatement</span><strong id="msAbatementVal">NZ$2,750.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="field-head">
-          <label for="income" class="label" data-text="incomeLabel">Annual family income (NZD, before tax)</label>
-          <small class="muted" data-text="incomeHint">27% abatement begins above $42,700/yr</small>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Family Income &amp; Entitlement (2026–27)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
-        <div class="stepper">
-          <button id="incomeDown" type="button" aria-label="-$5,000">−$5k</button>
-          <input id="income" type="number" inputmode="numeric" min="0" max="250000" step="500" value="55000">
-          <button id="incomeUp" type="button" aria-label="+$5,000">+$5k</button>
-        </div>
-        <input id="incomeRange" type="range" min="0" max="150000" step="1000" value="55000" aria-label="Annual family income slider">
-      </div>
 
-      <div class="children-grid">
-        <div class="field">
-          <span class="label" data-text="childrenLabel">Dependent children</span>
-          <div class="stepper">
-            <button id="childrenDown" type="button" aria-label="Decrease dependent children">−</button>
-            <output id="childrenVal" class="step-out num" dir="ltr">1</output>
-            <button id="childrenUp" type="button" aria-label="Increase dependent children">+</button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="threshold44k" data-text="presetThreshold44k">Threshold $44.9k</button>
+          <button type="button" class="chip" data-preset="abating54k" data-text="presetAbating54k">+$10k ($54.9k)</button>
+          <button type="button" class="chip" data-preset="mid64k" data-text="presetMid64k">$64.9k + 1 BS</button>
+          <button type="button" class="chip" data-preset="bestStart89k" data-text="presetBestStart89k">$89k Best Start</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="familyIncomeNzd" data-text="lblIncome">Annual Family Income (NZD)</label>
+            <input id="familyIncomeNzd" name="familyIncomeNzd" type="text" inputmode="decimal" autocomplete="off" value="54900">
+            <small class="hint" data-text="hintIncome">Annual family scheme income in NZD (0–1,000,000, ungrouped, up to 2dp). 27.5% abatement starts above NZ$44,900.</small>
+          </div>
+          <div class="field">
+            <label for="grossFtcAndIwtcAnnualNzd" data-text="lblGross">Gross FTC + IWTC Annual (NZD)</label>
+            <input id="grossFtcAndIwtcAnnualNzd" name="grossFtcAndIwtcAnnualNzd" type="text" inputmode="decimal" autocomplete="off" value="10000">
+            <small class="hint" data-text="hintGross">Pre-abatement annual Family Tax Credit + In-Work Tax Credit (0–100,000, ungrouped). 2026–27 IWTC max is NZ$147/wk (NZ$7,670/yr).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="bestStartChildren" data-text="lblBestStart">Best Start Children (Under Age 3)</label>
+            <select id="bestStartChildren" name="bestStartChildren">
+              <option value="0" data-text="bsOpt0" selected>0 children (None)</option>
+              <option value="1" data-text="bsOpt1">1 child ($77/wk max)</option>
+              <option value="2" data-text="bsOpt2">2 children ($154/wk max)</option>
+              <option value="3" data-text="bsOpt3">3 children ($231/wk max)</option>
+            </select>
+            <small class="hint" data-text="hintBestStart">2026–27 rate: NZ$77/wk (NZ$4,004/yr) per child, income-tested at 21% above NZ$79,000 from Year 1 for births from 1 Apr 2026.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="payCycle" data-text="lblPayCycle">Payment Frequency Display</label>
+            <select id="payCycle" name="payCycle">
+              <option value="weekly" data-text="cycleWeekly" selected>Weekly (52 / yr)</option>
+              <option value="fortnightly" data-text="cycleFortnightly">Fortnightly (26 / yr)</option>
+              <option value="annual" data-text="cycleAnnual">Annual (1 / yr)</option>
+            </select>
+            <small class="hint" data-text="hintPayCycle">Display equivalent per payment cycle (annual net divided by 52, 26, or 1).</small>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="bsUnder1Label">Under age 1 (Year 1)</span>
-          <div class="stepper">
-            <button id="bsUnder1Down" type="button" aria-label="Decrease under age 1 children">−</button>
-            <output id="bsUnder1Val" class="step-out num" dir="ltr">0</output>
-            <button id="bsUnder1Up" type="button" aria-label="Increase under age 1 children">+</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026–27 Working for Families Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="bsAge1to2Label">Age 1–2 (Years 2–3)</span>
-          <div class="stepper">
-            <button id="bsAge1to2Down" type="button" aria-label="Decrease age 1 to 2 children">−</button>
-            <output id="bsAge1to2Val" class="step-out num" dir="ltr">0</output>
-            <button id="bsAge1to2Up" type="button" aria-label="Increase age 1 to 2 children">+</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNetAnnual">Total Net Annual</span>
+            <strong id="kpiNetAnnualVal" class="kpi-value">NZ$7,250.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPerCycle">Per Selected Cycle</span>
+            <strong id="kpiPerCycleVal" class="kpi-value">NZ$139.42</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetWff">Net FTC + IWTC Annual</span>
+            <strong id="kpiNetWffVal" class="kpi-value">NZ$7,250.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAbatement">Total Applied Abatement</span>
+            <strong id="kpiAbatementVal" class="kpi-value">NZ$2,750.00</strong>
           </div>
         </div>
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="iwtcModeLabel">In-Work Tax Credit eligibility</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-iwtc="yes" data-text="iwtcYes">In paid work (30h+ couple / 20h+ sole)</button>
-          <button type="button" class="mode-btn" data-iwtc="no" data-text="iwtcNo">Not in qualifying work / main benefit</button>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">2026–27 Abatement &amp; Credit Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowExcessIncome">Income Above NZ$44,900 Threshold</dt><dd id="rowExcessIncomeVal">—</dd></div>
+            <div><dt data-text="rowRawAbatement">FTC + IWTC Abatement (27.5%)</dt><dd id="rowRawAbatementVal">—</dd></div>
+            <div><dt data-text="rowNetWffAnnual">Net FTC + IWTC (Annual)</dt><dd id="rowNetWffAnnualVal">—</dd></div>
+            <div><dt data-text="rowNetWffWeekly">Net FTC + IWTC (Weekly /52)</dt><dd id="rowNetWffWeeklyVal">—</dd></div>
+            <div><dt data-text="rowCutoff">FTC + IWTC Zero-Out Income</dt><dd id="rowCutoffVal">—</dd></div>
+            <div><dt data-text="rowBsGross">Best Start Gross (NZ$77/wk × 52)</dt><dd id="rowBsGrossVal">—</dd></div>
+            <div><dt data-text="rowBsAbatement">Best Start Abatement (21% &gt; NZ$79k)</dt><dd id="rowBsAbatementVal">—</dd></div>
+            <div><dt data-text="rowNetBsAnnual">Net Best Start (Annual / Weekly)</dt><dd id="rowNetBsAnnualVal">—</dd></div>
+            <div><dt data-text="rowTotalWeekly">Total Net Weekly (/52)</dt><dd id="rowTotalWeeklyVal">—</dd></div>
+            <div><dt data-text="rowTotalFortnightly">Total Net Fortnightly (/26)</dt><dd id="rowTotalFortnightlyVal">—</dd></div>
+            <div><dt data-text="rowIwtcRef">2026–27 IWTC Max Reference</dt><dd id="rowIwtcRefVal">—</dd></div>
+          </dl>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Entitlement vs. Family Income ($0–$150k)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendTotal">Weekly WFF</span></span>
-          <span class="leg-item"><i class="swatch swatch-thresh"></i><span data-text="chartLegendThreshold">$42.7k threshold</span></span>
-          <span class="leg-item" id="bsLegendItem" hidden><i class="swatch swatch-bs"></i><span data-text="chartLegendBs">$79k Best Start</span></span>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-      </div>
+      </section>
+    </div>
 
-      <div class="svg-wrap">
-        <svg id="abateSvg" viewBox="0 0 640 224" role="img" aria-label="Working for Families abatement curve"></svg>
-      </div>
-
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026–27) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.ird.govt.nz/working-for-families" target="_blank" rel="noopener noreferrer">Inland Revenue (IRD New Zealand) — Working for Families Tax Credits (2026–27 Threshold NZ$44,900 @ 27.5%)</a></li>
+        <li><a href="https://www.ird.govt.nz/working-for-families/types/best-start" target="_blank" rel="noopener noreferrer">Inland Revenue (IRD New Zealand) — Best Start Tax Credit (NZ$77/wk, NZ$79,000 Year-1 Income Test) &amp; IWTC (NZ$147/wk Max)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; 2025–2026 IRD Rates</h3>
-      <p data-text="regionNotice"></p>
-      <p class="disclaimer" data-text="disclaimerDetail"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>nz-wff-2026-27</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="nz-working-families.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nz-working-families&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

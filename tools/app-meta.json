@@ -1,0 +1,64 @@
+{
+  "slug": "nz-working-families",
+  "region": "NZ",
+  "modelFamily": "M01",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f6f4ef",
+  "displayNameEn": "NZ Working for Families",
+  "displayNameZh": "紐西蘭家庭補助試算",
+  "shortName": "NZ Working for Families",
+  "descriptionEn": "Offline New Zealand IRD 2026–27 Working for Families Tax Credits calculator: NZ$44,900 abatement threshold at 27.5%, In-Work Tax Credit up to NZ$147/wk (NZ$7,670/yr), and Best Start NZ$77/wk income-tested above NZ$79,000 from Year 1.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "threshold44k": {
+      "familyIncomeNzd": "44900",
+      "grossFtcAndIwtcAnnualNzd": "10000",
+      "bestStartChildren": "0",
+      "payCycle": "weekly"
+    },
+    "abating54k": {
+      "familyIncomeNzd": "54900",
+      "grossFtcAndIwtcAnnualNzd": "10000",
+      "bestStartChildren": "0",
+      "payCycle": "weekly"
+    },
+    "mid64k": {
+      "familyIncomeNzd": "64900",
+      "grossFtcAndIwtcAnnualNzd": "10000",
+      "bestStartChildren": "1",
+      "payCycle": "fortnightly"
+    },
+    "bestStart89k": {
+      "familyIncomeNzd": "89000",
+      "grossFtcAndIwtcAnnualNzd": "7670",
+      "bestStartChildren": "1",
+      "payCycle": "weekly"
+    }
+  },
+  "directoryNames": {
+    "en": "NZ Working for Families",
+    "zh-TW": "紐西蘭家庭補助試算",
+    "zh-CN": "新西兰家庭补贴试算",
+    "ja": "NZ家族税額控除試算",
+    "ko": "뉴질랜드 가족수당 계산기",
+    "es": "Crédito familiar (Nueva Zelanda)",
+    "pt": "Crédito familiar (Nova Zelândia)",
+    "fr": "Crédit famille (Nouvelle-Zélande)",
+    "de": "Familiensteuer-Rechner (Neuseeland)",
+    "it": "Credito familiare (Nuova Zelanda)",
+    "ru": "Семейный налоговый вычет (НЗ)",
+    "tr": "Aile vergi kredisi (Yeni Zelanda)",
+    "ar": "حاسبة دعم الأسرة (نيوزيلندا)",
+    "hi": "न्यूज़ीलैंड परिवार टैक्स क्रेडिट",
+    "bn": "নিউজিল্যান্ড পারিবারিক কর ক্রেডিট",
+    "id": "Kredit Pajak Keluarga (Selandia Baru)",
+    "vi": "Trợ cấp gia đình (New Zealand)",
+    "th": "คำนวณเงินช่วยครอบครัวนิวซีแลนด์"
+  },
+  "lawScopeZh": "紐西蘭稅務局（IRD）2026–27 Working for Families 家庭稅額抵減（NZ$44,900 起扣門檻、27.5% 遞減率、IWTC 上限 NZ$147／週、Best Start NZ$77／週且首年起超過 NZ$79,000 按 21% 遞減）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "紐西蘭 IRD 2026–27 Working for Families 家庭稅額抵減與 Best Start 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（實領年額、單期分攤、年度遞減）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢紐西蘭 2026–27 最新家庭補助起扣門檻與遞減試算",
+  "desktopReasonZh": "桌面瀏覽器核對 IRD 2026–27 法定公式、Best Start 遞減明細與 A4 列印存檔"
+}

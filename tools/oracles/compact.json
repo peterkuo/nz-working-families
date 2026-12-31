@@ -1,0 +1,127 @@
+{
+  "appId": "nz-working-families",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "familyIncomeNzd": "54900",
+    "grossFtcAndIwtcAnnualNzd": "10000",
+    "bestStartChildren": "0",
+    "payCycle": "weekly"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "54,900",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        ["0", 0],
+        ["44900", 4490000],
+        ["54900.50", 5490050],
+        ["79000", 7900000],
+        ["-1", null],
+        ["54900.555", null]
+      ],
+      "basis": "NZ-WFF-INCOME: Strict NZD 2-decimal parser (0..1,000,000.00 in cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "familyIncomeField": {
+        "field": "familyIncomeNzd",
+        "outputId": "abatementAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["54900", 275000],
+        "cases": [["", null], ["-1", null], ["1000001", null], ["54,900", null], ["54900.123", null]],
+        "basis": "Annual family scheme income in NZD (0..1,000,000.00, ungrouped, 2dp)"
+      },
+      "grossWffField": {
+        "field": "grossFtcAndIwtcAnnualNzd",
+        "outputId": "netWffAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10000", 725000],
+        "cases": [["", null], ["-1", null], ["100001", null], ["10,000", null], ["10000.123", null]],
+        "basis": "Pre-abatement FTC + IWTC annual entitlement in NZD (0..100,000.00, ungrouped, 2dp)"
+      },
+      "bestStartChildrenField": {
+        "field": "bestStartChildren",
+        "outputId": "netBestStartAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1", 400400],
+        "cases": [["", null], ["4", null], ["-1", null]],
+        "basis": "Best Start eligible children enum (0 / 1 / 2 / 3)"
+      },
+      "payCycleField": {
+        "field": "payCycle",
+        "outputId": "perCycleNetCents",
+        "evaluationDate": "2026-06-01",
+        "valid": ["fortnightly", 27885],
+        "cases": [["", null], ["monthly", null], ["daily", null]],
+        "basis": "Payment display cycle enum (weekly / fortnightly / annual)"
+      }
+    },
+    "boundaries": {
+      "wffThreshold44900": {
+        "field": "familyIncomeNzd",
+        "outputId": "abatementAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "before": ["44899.99", 0],
+        "at": ["44900", 0],
+        "after": ["44900.02", 1],
+        "basis": "IRD 2026-27 FTC/IWTC abatement threshold: <= NZ$44,900 has NZ$0.00 abatement; NZ$44,900.02 produces first NZ$0.01 (2c * 0.275 = 0.55c -> 1c)"
+      },
+      "bestStartThreshold79000": {
+        "field": "familyIncomeNzd",
+        "outputId": "bsExcessIncomeCents",
+        "evaluationDate": "2026-06-01",
+        "before": ["78999.99", 0],
+        "at": ["79000", 0],
+        "after": ["79000.01", 1],
+        "basis": "IRD 2026-27 Best Start Year-1 income test threshold: <= NZ$79,000 has NZ$0.00 excess; NZ$79,000.01 has NZ$0.01 excess subject to 21% abatement"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Income NZ$40,000 <= NZ$44,900 -> abatement NZ$0, net NZ$10,000", {"familyIncomeNzd": "40000"}, {"excessIncomeCents": 0, "abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "totalNetAnnualCents": 1000000, "totalNetWeeklyCents": 19231, "totalNetFortnightlyCents": 38462, "statusCode": 1}, "40,000 <= 44,900 -> abatement 0, net 10,000.00; 10000/52=192.31, 10000/26=384.62"],
+    ["O02", "LAW-SPEC Case 2: Exact threshold NZ$44,900 -> abatement NZ$0, net NZ$10,000", {"familyIncomeNzd": "44900"}, {"excessIncomeCents": 0, "abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "totalNetAnnualCents": 1000000, "statusCode": 1}, "44,900 == 44,900 -> excess 0, abatement 0, full 10,000.00 retained"],
+    ["O03", "LAW-SPEC Case 3 (Default): Income NZ$54,900 (+$10k) -> 27.5% = NZ$2,750 abatement -> net NZ$7,250", {}, {"excessIncomeCents": 1000000, "abatementAnnualCents": 275000, "appliedAbatementCents": 275000, "netWffAnnualCents": 725000, "totalNetAnnualCents": 725000, "totalNetWeeklyCents": 13942, "totalNetFortnightlyCents": 27885, "perCycleNetCents": 13942, "cutoffIncomeCents": 8126364, "statusCode": 2}, "10,000*0.275=2,750.00; 10,000-2,750=7,250.00; 7250/52=139.42; cutoff 44900+10000/0.275=81263.64"],
+    ["O04", "LAW-SPEC Case 4: Income NZ$64,900 (+$20k) -> 27.5% = NZ$5,500 abatement -> net NZ$4,500", {"familyIncomeNzd": "64900"}, {"excessIncomeCents": 2000000, "abatementAnnualCents": 550000, "netWffAnnualCents": 450000, "totalNetAnnualCents": 450000, "totalNetWeeklyCents": 8654, "totalNetFortnightlyCents": 17308, "statusCode": 2}, "20,000*0.275=5,500.00; 10,000-5,500=4,500.00; 4500/52=86.54"],
+    ["O05", "LAW-SPEC Case 5: 2026-27 IWTC max NZ$147/wk ($7,670/yr) & Best Start NZ$77/wk at $79k threshold", {"familyIncomeNzd": "79000", "grossFtcAndIwtcAnnualNzd": "7670", "bestStartChildren": "1"}, {"abatementAnnualCents": 937750, "appliedAbatementCents": 767000, "netWffAnnualCents": 0, "bsGrossAnnualCents": 400400, "bsAbatementAnnualCents": 0, "netBestStartAnnualCents": 400400, "netBestStartWeeklyCents": 7700, "totalNetAnnualCents": 400400, "totalNetWeeklyCents": 7700, "statusCode": 3, "iwtcMaxWeeklyCents": 14700, "iwtcMaxAnnualCents": 767000, "bestStartWeeklyCents": 7700, "bestStartThresholdCents": 7900000, "abatementThresholdCents": 4490000}, "At $79,000: FTC+IWTC $7,670 fully abated ($34,100*0.275=$9,377.50); Best Start 1 child retains full $77/wk ($4,004/yr)"],
+    ["O06", "Legacy regression guard: old 2025-26 threshold NZ$42,700 has NZ$0 abatement in 2026-27", {"familyIncomeNzd": "42700"}, {"abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "statusCode": 1}, "42,700 <= 44,900 -> abatement 0"],
+    ["O07", "Legacy regression guard: NZ$44,000 (between old $42.7k and new $44.9k) has NZ$0 abatement", {"familyIncomeNzd": "44000"}, {"abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "statusCode": 1}, "44,000 <= 44,900 -> abatement 0"],
+    ["O08", "Boundary NZ$44,899.99 ($0.01 below threshold)", {"familyIncomeNzd": "44899.99"}, {"excessIncomeCents": 0, "abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "statusCode": 1}, "44,899.99 < 44,900 -> excess 0"],
+    ["O09", "Boundary NZ$44,900.01 ($0.01 above threshold -> 0.275c rounds to $0.00)", {"familyIncomeNzd": "44900.01"}, {"excessIncomeCents": 1, "abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "statusCode": 1}, "1c * 0.275 = 0.275c -> HALF_UP rounds to 0c"],
+    ["O10", "Boundary NZ$44,900.02 (first $0.01 abatement: 2c * 0.275 = 0.55c -> 1c)", {"familyIncomeNzd": "44900.02"}, {"excessIncomeCents": 2, "abatementAnnualCents": 1, "netWffAnnualCents": 999999, "statusCode": 2}, "2c * 0.275 = 0.55c -> HALF_UP rounds to 1c; net 9,999.99"],
+    ["O11", "HALF_UP midpoint: NZ$44,901 ($1 excess -> 27.5c rounds to $0.28)", {"familyIncomeNzd": "44901"}, {"excessIncomeCents": 100, "abatementAnnualCents": 28, "netWffAnnualCents": 999972, "statusCode": 2}, "100c * 275 / 1000 = 27.5c -> HALF_UP rounds to 28c"],
+    ["O12", "Exact cent multiple: NZ$44,904 ($4 excess -> exact $1.10)", {"familyIncomeNzd": "44904"}, {"excessIncomeCents": 400, "abatementAnnualCents": 110, "netWffAnnualCents": 999890, "statusCode": 2}, "400c * 0.275 = 110c ($1.10)"],
+    ["O13", "Zero income NZ$0 -> full NZ$10,000 retained", {"familyIncomeNzd": "0"}, {"excessIncomeCents": 0, "abatementAnnualCents": 0, "netWffAnnualCents": 1000000, "statusCode": 1}, "income 0 -> full entitlement"],
+    ["O14", "Zero gross entitlement NZ$0 and 0 Best Start -> statusCode 0", {"grossFtcAndIwtcAnnualNzd": "0"}, {"abatementAnnualCents": 275000, "appliedAbatementCents": 0, "netWffAnnualCents": 0, "totalNetAnnualCents": 0, "statusCode": 0}, "gross 0, bs 0 -> totalNet 0, statusCode 0"],
+    ["O15", "Exact FTC+IWTC cutoff NZ$81,263.64 for $10,000 gross -> net NZ$0", {"familyIncomeNzd": "81263.64"}, {"abatementAnnualCents": 1000000, "appliedAbatementCents": 1000000, "netWffAnnualCents": 0, "totalNetAnnualCents": 0, "statusCode": 4}, "36,363.64 * 0.275 = 10,000.001 -> 10,000.00; net 0, statusCode 4"],
+    ["O16", "Just below cutoff NZ$81,260 -> net NZ$1.00", {"familyIncomeNzd": "81260"}, {"abatementAnnualCents": 999900, "netWffAnnualCents": 100, "totalNetAnnualCents": 100, "statusCode": 2}, "36,360 * 0.275 = 9,999.00; net 1.00"],
+    ["O17", "High income NZ$100,000 -> FTC+IWTC fully abated to $0", {"familyIncomeNzd": "100000"}, {"excessIncomeCents": 5510000, "abatementAnnualCents": 1515250, "appliedAbatementCents": 1000000, "netWffAnnualCents": 0, "totalNetAnnualCents": 0, "statusCode": 4}, "55,100 * 0.275 = 15,152.50 > 10,000 -> net 0"],
+    ["O18", "High income NZ$150,000 with $15,000 gross -> fully abated", {"familyIncomeNzd": "150000", "grossFtcAndIwtcAnnualNzd": "15000"}, {"abatementAnnualCents": 2890250, "appliedAbatementCents": 1500000, "netWffAnnualCents": 0, "statusCode": 4}, "105,100 * 0.275 = 28,902.50 > 15,000 -> net 0"],
+    ["O19", "IWTC-only max NZ$7,670 at threshold NZ$44,900 -> full $7,670/yr", {"familyIncomeNzd": "44900", "grossFtcAndIwtcAnnualNzd": "7670"}, {"abatementAnnualCents": 0, "netWffAnnualCents": 767000, "totalNetWeeklyCents": 14750, "totalNetFortnightlyCents": 29500, "statusCode": 1}, "7,670/52 = 147.50, 7,670/26 = 295.00"],
+    ["O20", "IWTC-only max NZ$7,670 at NZ$54,900 -> net NZ$4,920/yr", {"familyIncomeNzd": "54900", "grossFtcAndIwtcAnnualNzd": "7670"}, {"abatementAnnualCents": 275000, "netWffAnnualCents": 492000, "totalNetWeeklyCents": 9462, "statusCode": 2}, "7,670 - 2,750 = 4,920.00; 4920/52 = 94.62"],
+    ["O21", "Large family gross NZ$25,000 at NZ$64,900 -> net NZ$19,500/yr", {"familyIncomeNzd": "64900", "grossFtcAndIwtcAnnualNzd": "25000"}, {"abatementAnnualCents": 550000, "netWffAnnualCents": 1950000, "totalNetWeeklyCents": 37500, "statusCode": 2}, "25,000 - 5,500 = 19,500.00; 19500/52 = 375.00"],
+    ["O22", "Combined FTC+IWTC + 1 Best Start child at NZ$64,900 (below $79k)", {"familyIncomeNzd": "64900", "bestStartChildren": "1"}, {"netWffAnnualCents": 450000, "bsGrossAnnualCents": 400400, "bsAbatementAnnualCents": 0, "netBestStartAnnualCents": 400400, "totalNetAnnualCents": 850400, "totalNetWeeklyCents": 16354, "statusCode": 2}, "4,500 + 4,004 = 8,504.00; 8504/52 = 163.54"],
+    ["O23", "Best Start boundary NZ$78,999.99 (1 child, $0 gross) -> full $4,004", {"familyIncomeNzd": "78999.99", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "1"}, {"bsExcessIncomeCents": 0, "bsAbatementAnnualCents": 0, "netBestStartAnnualCents": 400400, "totalNetAnnualCents": 400400, "totalNetWeeklyCents": 7700, "statusCode": 3}, "78,999.99 < 79,000 -> full Best Start $77/wk"],
+    ["O24", "Best Start exact threshold NZ$79,000 (1 child, $0 gross) -> full $4,004", {"familyIncomeNzd": "79000", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "1"}, {"bsExcessIncomeCents": 0, "bsAbatementAnnualCents": 0, "netBestStartAnnualCents": 400400, "statusCode": 3}, "79,000 == 79,000 -> 0 abatement"],
+    ["O25", "Best Start NZ$79,000.01 ($0.01 above -> 0.21c rounds to $0.00)", {"familyIncomeNzd": "79000.01", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "1"}, {"bsExcessIncomeCents": 1, "bsAbatementAnnualCents": 0, "netBestStartAnnualCents": 400400, "statusCode": 3}, "1c * 0.21 = 0.21c -> 0c"],
+    ["O26", "Best Start NZ$79,000.03 (first $0.01 BS abatement: 3c * 0.21 = 0.63c -> 1c)", {"familyIncomeNzd": "79000.03", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "1"}, {"bsExcessIncomeCents": 3, "bsAbatementAnnualCents": 1, "netBestStartAnnualCents": 400399, "statusCode": 3}, "3c * 0.21 = 0.63c -> 1c; net 4,003.99"],
+    ["O27", "Best Start Year-1 income test at NZ$89,000 (+$10k over $79k -> 21% = $2,100 abatement)", {"familyIncomeNzd": "89000", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "1"}, {"bsExcessIncomeCents": 1000000, "bsAbatementAnnualCents": 210000, "netBestStartAnnualCents": 190400, "netBestStartWeeklyCents": 3662, "totalNetAnnualCents": 190400, "statusCode": 3}, "10,000 * 0.21 = 2,100; 4,004 - 2,100 = 1,904.00; 1904/52 = 36.62"],
+    ["O28", "Best Start 1 child fully abated at NZ$98,067 -> net NZ$0", {"familyIncomeNzd": "98067", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "1"}, {"bsAbatementAnnualCents": 400400, "netBestStartAnnualCents": 0, "totalNetAnnualCents": 0, "statusCode": 4}, "19,067 * 0.21 = 4,004.07 >= 4,004 -> abated to 0"],
+    ["O29", "Best Start 2 children at NZ$89,000 -> $8,008 - $2,100 = $5,908", {"familyIncomeNzd": "89000", "grossFtcAndIwtcAnnualNzd": "0", "bestStartChildren": "2"}, {"bsGrossAnnualCents": 800800, "bsAbatementAnnualCents": 210000, "netBestStartAnnualCents": 590800, "netBestStartWeeklyCents": 11362, "totalNetAnnualCents": 590800, "statusCode": 3}, "8,008 - 2,100 = 5,908.00; 5908/52 = 113.62"],
+    ["O30", "Best Start 3 children + $15,000 gross at NZ$44,900 -> full $27,012", {"familyIncomeNzd": "44900", "grossFtcAndIwtcAnnualNzd": "15000", "bestStartChildren": "3"}, {"netWffAnnualCents": 1500000, "bsGrossAnnualCents": 1201200, "netBestStartAnnualCents": 1201200, "totalNetAnnualCents": 2701200, "totalNetWeeklyCents": 51946, "statusCode": 1}, "15,000 + 12,012 = 27,012.00; 27012/52 = 519.46"],
+    ["O31", "Pay cycle fortnightly on default NZ$54,900 / NZ$10,000", {"payCycle": "fortnightly"}, {"totalNetAnnualCents": 725000, "perCycleNetCents": 27885}, "7,250 / 26 = 278.846 -> 278.85"],
+    ["O32", "Pay cycle annual on default NZ$54,900 / NZ$10,000", {"payCycle": "annual"}, {"totalNetAnnualCents": 725000, "perCycleNetCents": 725000}, "annual cycle = 7,250.00"],
+    ["O33", "Effective window start date 2026-04-01", {}, {"abatementAnnualCents": 275000, "netWffAnnualCents": 725000}, "Valid on 2026-04-01 (effectiveFrom)", "2026-04-01"],
+    ["O34", "Effective window end date 2027-03-31", {}, {"abatementAnnualCents": 275000, "netWffAnnualCents": 725000}, "Valid on 2027-03-31 (last day before 2027-04-01 toExclusive)", "2027-03-31"]
+  ]
+}

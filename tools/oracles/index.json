@@ -1,0 +1,1083 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "nz-working-families",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "54,900",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "44900",
+          4490000
+        ],
+        [
+          "54900.50",
+          5490050
+        ],
+        [
+          "79000",
+          7900000
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "54900.555",
+          null
+        ]
+      ],
+      "basis": "NZ-WFF-INCOME: Strict NZD 2-decimal parser (0..1,000,000.00 in cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "familyIncomeField": {
+        "field": "familyIncomeNzd",
+        "outputId": "abatementAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "54900",
+          275000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1000001",
+            null
+          ],
+          [
+            "54,900",
+            null
+          ],
+          [
+            "54900.123",
+            null
+          ]
+        ],
+        "basis": "Annual family scheme income in NZD (0..1,000,000.00, ungrouped, 2dp)"
+      },
+      "grossWffField": {
+        "field": "grossFtcAndIwtcAnnualNzd",
+        "outputId": "netWffAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10000",
+          725000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100001",
+            null
+          ],
+          [
+            "10,000",
+            null
+          ],
+          [
+            "10000.123",
+            null
+          ]
+        ],
+        "basis": "Pre-abatement FTC + IWTC annual entitlement in NZD (0..100,000.00, ungrouped, 2dp)"
+      },
+      "bestStartChildrenField": {
+        "field": "bestStartChildren",
+        "outputId": "netBestStartAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1",
+          400400
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "-1",
+            null
+          ]
+        ],
+        "basis": "Best Start eligible children enum (0 / 1 / 2 / 3)"
+      },
+      "payCycleField": {
+        "field": "payCycle",
+        "outputId": "perCycleNetCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "fortnightly",
+          27885
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "monthly",
+            null
+          ],
+          [
+            "daily",
+            null
+          ]
+        ],
+        "basis": "Payment display cycle enum (weekly / fortnightly / annual)"
+      }
+    },
+    "boundaries": {
+      "wffThreshold44900": {
+        "field": "familyIncomeNzd",
+        "outputId": "abatementAnnualCents",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "44899.99",
+          0
+        ],
+        "at": [
+          "44900",
+          0
+        ],
+        "after": [
+          "44900.02",
+          1
+        ],
+        "basis": "IRD 2026-27 FTC/IWTC abatement threshold: <= NZ$44,900 has NZ$0.00 abatement; NZ$44,900.02 produces first NZ$0.01 (2c * 0.275 = 0.55c -> 1c)"
+      },
+      "bestStartThreshold79000": {
+        "field": "familyIncomeNzd",
+        "outputId": "bsExcessIncomeCents",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "78999.99",
+          0
+        ],
+        "at": [
+          "79000",
+          0
+        ],
+        "after": [
+          "79000.01",
+          1
+        ],
+        "basis": "IRD 2026-27 Best Start Year-1 income test threshold: <= NZ$79,000 has NZ$0.00 excess; NZ$79,000.01 has NZ$0.01 excess subject to 21% abatement"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "40000",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 0,
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "totalNetAnnualCents": 1000000,
+        "totalNetWeeklyCents": 19231,
+        "totalNetFortnightlyCents": 38462,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Income NZ$40,000 <= NZ$44,900 -> abatement NZ$0, net NZ$10,000 — 40,000 <= 44,900 -> abatement 0, net 10,000.00; 10000/52=192.31, 10000/26=384.62"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 0,
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "totalNetAnnualCents": 1000000,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Exact threshold NZ$44,900 -> abatement NZ$0, net NZ$10,000 — 44,900 == 44,900 -> excess 0, abatement 0, full 10,000.00 retained"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 1000000,
+        "abatementAnnualCents": 275000,
+        "appliedAbatementCents": 275000,
+        "netWffAnnualCents": 725000,
+        "totalNetAnnualCents": 725000,
+        "totalNetWeeklyCents": 13942,
+        "totalNetFortnightlyCents": 27885,
+        "perCycleNetCents": 13942,
+        "cutoffIncomeCents": 8126364,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3 (Default): Income NZ$54,900 (+$10k) -> 27.5% = NZ$2,750 abatement -> net NZ$7,250 — 10,000*0.275=2,750.00; 10,000-2,750=7,250.00; 7250/52=139.42; cutoff 44900+10000/0.275=81263.64"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "64900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 2000000,
+        "abatementAnnualCents": 550000,
+        "netWffAnnualCents": 450000,
+        "totalNetAnnualCents": 450000,
+        "totalNetWeeklyCents": 8654,
+        "totalNetFortnightlyCents": 17308,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Income NZ$64,900 (+$20k) -> 27.5% = NZ$5,500 abatement -> net NZ$4,500 — 20,000*0.275=5,500.00; 10,000-5,500=4,500.00; 4500/52=86.54"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "79000",
+        "grossFtcAndIwtcAnnualNzd": "7670",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 937750,
+        "appliedAbatementCents": 767000,
+        "netWffAnnualCents": 0,
+        "bsGrossAnnualCents": 400400,
+        "bsAbatementAnnualCents": 0,
+        "netBestStartAnnualCents": 400400,
+        "netBestStartWeeklyCents": 7700,
+        "totalNetAnnualCents": 400400,
+        "totalNetWeeklyCents": 7700,
+        "statusCode": 3,
+        "iwtcMaxWeeklyCents": 14700,
+        "iwtcMaxAnnualCents": 767000,
+        "bestStartWeeklyCents": 7700,
+        "bestStartThresholdCents": 7900000,
+        "abatementThresholdCents": 4490000
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: 2026-27 IWTC max NZ$147/wk ($7,670/yr) & Best Start NZ$77/wk at $79k threshold — At $79,000: FTC+IWTC $7,670 fully abated ($34,100*0.275=$9,377.50); Best Start 1 child retains full $77/wk ($4,004/yr)"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "42700",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Legacy regression guard: old 2025-26 threshold NZ$42,700 has NZ$0 abatement in 2026-27 — 42,700 <= 44,900 -> abatement 0"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44000",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Legacy regression guard: NZ$44,000 (between old $42.7k and new $44.9k) has NZ$0 abatement — 44,000 <= 44,900 -> abatement 0"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44899.99",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 0,
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Boundary NZ$44,899.99 ($0.01 below threshold) — 44,899.99 < 44,900 -> excess 0"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44900.01",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 1,
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Boundary NZ$44,900.01 ($0.01 above threshold -> 0.275c rounds to $0.00) — 1c * 0.275 = 0.275c -> HALF_UP rounds to 0c"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44900.02",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 2,
+        "abatementAnnualCents": 1,
+        "netWffAnnualCents": 999999,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Boundary NZ$44,900.02 (first $0.01 abatement: 2c * 0.275 = 0.55c -> 1c) — 2c * 0.275 = 0.55c -> HALF_UP rounds to 1c; net 9,999.99"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44901",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 100,
+        "abatementAnnualCents": 28,
+        "netWffAnnualCents": 999972,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "HALF_UP midpoint: NZ$44,901 ($1 excess -> 27.5c rounds to $0.28) — 100c * 275 / 1000 = 27.5c -> HALF_UP rounds to 28c"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44904",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 400,
+        "abatementAnnualCents": 110,
+        "netWffAnnualCents": 999890,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Exact cent multiple: NZ$44,904 ($4 excess -> exact $1.10) — 400c * 0.275 = 110c ($1.10)"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "0",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 0,
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 1000000,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Zero income NZ$0 -> full NZ$10,000 retained — income 0 -> full entitlement"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 275000,
+        "appliedAbatementCents": 0,
+        "netWffAnnualCents": 0,
+        "totalNetAnnualCents": 0,
+        "statusCode": 0
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Zero gross entitlement NZ$0 and 0 Best Start -> statusCode 0 — gross 0, bs 0 -> totalNet 0, statusCode 0"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "81263.64",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 1000000,
+        "appliedAbatementCents": 1000000,
+        "netWffAnnualCents": 0,
+        "totalNetAnnualCents": 0,
+        "statusCode": 4
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Exact FTC+IWTC cutoff NZ$81,263.64 for $10,000 gross -> net NZ$0 — 36,363.64 * 0.275 = 10,000.001 -> 10,000.00; net 0, statusCode 4"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "81260",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 999900,
+        "netWffAnnualCents": 100,
+        "totalNetAnnualCents": 100,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Just below cutoff NZ$81,260 -> net NZ$1.00 — 36,360 * 0.275 = 9,999.00; net 1.00"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "100000",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "excessIncomeCents": 5510000,
+        "abatementAnnualCents": 1515250,
+        "appliedAbatementCents": 1000000,
+        "netWffAnnualCents": 0,
+        "totalNetAnnualCents": 0,
+        "statusCode": 4
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "High income NZ$100,000 -> FTC+IWTC fully abated to $0 — 55,100 * 0.275 = 15,152.50 > 10,000 -> net 0"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "150000",
+        "grossFtcAndIwtcAnnualNzd": "15000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 2890250,
+        "appliedAbatementCents": 1500000,
+        "netWffAnnualCents": 0,
+        "statusCode": 4
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "High income NZ$150,000 with $15,000 gross -> fully abated — 105,100 * 0.275 = 28,902.50 > 15,000 -> net 0"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44900",
+        "grossFtcAndIwtcAnnualNzd": "7670",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 0,
+        "netWffAnnualCents": 767000,
+        "totalNetWeeklyCents": 14750,
+        "totalNetFortnightlyCents": 29500,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "IWTC-only max NZ$7,670 at threshold NZ$44,900 -> full $7,670/yr — 7,670/52 = 147.50, 7,670/26 = 295.00"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "7670",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 275000,
+        "netWffAnnualCents": 492000,
+        "totalNetWeeklyCents": 9462,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "IWTC-only max NZ$7,670 at NZ$54,900 -> net NZ$4,920/yr — 7,670 - 2,750 = 4,920.00; 4920/52 = 94.62"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "64900",
+        "grossFtcAndIwtcAnnualNzd": "25000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 550000,
+        "netWffAnnualCents": 1950000,
+        "totalNetWeeklyCents": 37500,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Large family gross NZ$25,000 at NZ$64,900 -> net NZ$19,500/yr — 25,000 - 5,500 = 19,500.00; 19500/52 = 375.00"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "64900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "netWffAnnualCents": 450000,
+        "bsGrossAnnualCents": 400400,
+        "bsAbatementAnnualCents": 0,
+        "netBestStartAnnualCents": 400400,
+        "totalNetAnnualCents": 850400,
+        "totalNetWeeklyCents": 16354,
+        "statusCode": 2
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Combined FTC+IWTC + 1 Best Start child at NZ$64,900 (below $79k) — 4,500 + 4,004 = 8,504.00; 8504/52 = 163.54"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "78999.99",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsExcessIncomeCents": 0,
+        "bsAbatementAnnualCents": 0,
+        "netBestStartAnnualCents": 400400,
+        "totalNetAnnualCents": 400400,
+        "totalNetWeeklyCents": 7700,
+        "statusCode": 3
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start boundary NZ$78,999.99 (1 child, $0 gross) -> full $4,004 — 78,999.99 < 79,000 -> full Best Start $77/wk"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "79000",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsExcessIncomeCents": 0,
+        "bsAbatementAnnualCents": 0,
+        "netBestStartAnnualCents": 400400,
+        "statusCode": 3
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start exact threshold NZ$79,000 (1 child, $0 gross) -> full $4,004 — 79,000 == 79,000 -> 0 abatement"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "79000.01",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsExcessIncomeCents": 1,
+        "bsAbatementAnnualCents": 0,
+        "netBestStartAnnualCents": 400400,
+        "statusCode": 3
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start NZ$79,000.01 ($0.01 above -> 0.21c rounds to $0.00) — 1c * 0.21 = 0.21c -> 0c"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "79000.03",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsExcessIncomeCents": 3,
+        "bsAbatementAnnualCents": 1,
+        "netBestStartAnnualCents": 400399,
+        "statusCode": 3
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start NZ$79,000.03 (first $0.01 BS abatement: 3c * 0.21 = 0.63c -> 1c) — 3c * 0.21 = 0.63c -> 1c; net 4,003.99"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "89000",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsExcessIncomeCents": 1000000,
+        "bsAbatementAnnualCents": 210000,
+        "netBestStartAnnualCents": 190400,
+        "netBestStartWeeklyCents": 3662,
+        "totalNetAnnualCents": 190400,
+        "statusCode": 3
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start Year-1 income test at NZ$89,000 (+$10k over $79k -> 21% = $2,100 abatement) — 10,000 * 0.21 = 2,100; 4,004 - 2,100 = 1,904.00; 1904/52 = 36.62"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "98067",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "1",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsAbatementAnnualCents": 400400,
+        "netBestStartAnnualCents": 0,
+        "totalNetAnnualCents": 0,
+        "statusCode": 4
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start 1 child fully abated at NZ$98,067 -> net NZ$0 — 19,067 * 0.21 = 4,004.07 >= 4,004 -> abated to 0"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "89000",
+        "grossFtcAndIwtcAnnualNzd": "0",
+        "bestStartChildren": "2",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "bsGrossAnnualCents": 800800,
+        "bsAbatementAnnualCents": 210000,
+        "netBestStartAnnualCents": 590800,
+        "netBestStartWeeklyCents": 11362,
+        "totalNetAnnualCents": 590800,
+        "statusCode": 3
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start 2 children at NZ$89,000 -> $8,008 - $2,100 = $5,908 — 8,008 - 2,100 = 5,908.00; 5908/52 = 113.62"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "44900",
+        "grossFtcAndIwtcAnnualNzd": "15000",
+        "bestStartChildren": "3",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "netWffAnnualCents": 1500000,
+        "bsGrossAnnualCents": 1201200,
+        "netBestStartAnnualCents": 1201200,
+        "totalNetAnnualCents": 2701200,
+        "totalNetWeeklyCents": 51946,
+        "statusCode": 1
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Best Start 3 children + $15,000 gross at NZ$44,900 -> full $27,012 — 15,000 + 12,012 = 27,012.00; 27012/52 = 519.46"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "fortnightly"
+      },
+      "expected": {
+        "totalNetAnnualCents": 725000,
+        "perCycleNetCents": 27885
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Pay cycle fortnightly on default NZ$54,900 / NZ$10,000 — 7,250 / 26 = 278.846 -> 278.85"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "annual"
+      },
+      "expected": {
+        "totalNetAnnualCents": 725000,
+        "perCycleNetCents": 725000
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Pay cycle annual on default NZ$54,900 / NZ$10,000 — annual cycle = 7,250.00"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-04-01",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 275000,
+        "netWffAnnualCents": 725000
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Effective window start date 2026-04-01 — Valid on 2026-04-01 (effectiveFrom)"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2027-03-31",
+      "ruleVersion": "nz-wff-2026-27",
+      "input": {
+        "familyIncomeNzd": "54900",
+        "grossFtcAndIwtcAnnualNzd": "10000",
+        "bestStartChildren": "0",
+        "payCycle": "weekly"
+      },
+      "expected": {
+        "abatementAnnualCents": 275000,
+        "netWffAnnualCents": 725000
+      },
+      "sourceRefs": [
+        "https://www.ird.govt.nz/working-for-families"
+      ],
+      "derivation": [
+        "Effective window end date 2027-03-31 — Valid on 2027-03-31 (last day before 2027-04-01 toExclusive)"
+      ]
+    }
+  ]
+}

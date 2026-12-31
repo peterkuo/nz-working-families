@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "nz-working-families",
+  "defaultLang": "en",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "93f02f0dd87cda939e46d67cf464ff1028e417b74c40fef1a1bafd8aa78818c8",
+    "site.js": "80d380d91f7a7c7b37344c9b179fde7a420babefa99bdb1aec7c16cec77532ac",
+    "download.js": "cd064cdff2bd3de5f29eb7cfcd6df09334cad487acfb81c5d45349e0a1759228",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}
