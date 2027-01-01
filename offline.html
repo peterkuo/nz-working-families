@@ -10,7 +10,7 @@
   <meta property="og:title" content="NZ Working for Families (2026–27)">
   <meta property="og:description" content="Calculate New Zealand IRD 2026–27 Working for Families Tax Credits (FTC, IWTC, Best Start) with NZ$44,900 / 27.5% abatement offline.">
   <title>NZ Working for Families (2026–27)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-98PAaQsQRJRFTPCngLX79h4lkvWGwKGXWwKh+JDUFNY=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-bj3A4uE00xRcaDZUUrIa88Rh69i1/gYjfJ83C2pLzOo=' 'sha256-p1k+sikumqqOkYL5aN/U7gEGTzRpLZqbU3PkRyHUBgk=' 'sha256-TAoutGysiEO0UREqIestKyfsqsuFjodnkt1DZFpw7mM='; style-src 'sha256-5RGb6gBhC+FFCkJSYEb7uCRN55gypUnLMYlbwQWkcdw='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-vx0md/uRPOmVcpZQkrKxc0cmgadQz9rYaYSb6khFHmk=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-bj3A4uE00xRcaDZUUrIa88Rh69i1/gYjfJ83C2pLzOo=' 'sha256-p1k+sikumqqOkYL5aN/U7gEGTzRpLZqbU3PkRyHUBgk=' 'sha256-s8oQzsF2htGqIjkbLibMnjISbAFKFNfMkhROFlW4Xdw='; style-src 'sha256-5RGb6gBhC+FFCkJSYEb7uCRN55gypUnLMYlbwQWkcdw='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -625,9 +625,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -724,7 +725,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear data & reset inputs',
     clearFailedNotice: 'Could not clear browser storage — retry below.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '紐西蘭家庭補助試算 (2026–27)',
@@ -817,7 +819,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除資料並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存——請點下方重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8473,6 +8476,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
